@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row-between">
+  <div>
+    <h1>{{ ad.title }}</h1>
+    <p class="muted">{{ SERVICE_LABELS[ad.service] }}{% if ad.destination %} · {{ ad.destination }}{% endif %} · {{ ad.created_at }}</p>
+  </div>
+  <form method="post" action="{{ url_for('ad_regenerate', ad_id=ad.id) }}" data-confirm="ویرایش‌های قبلی متن‌ها جایگزین می‌شود. ادامه می‌دهید؟">{{ csrf_input() }}
+    <button class="btn-outline" type="submit">ساخت دوباره‌ی متن‌ها</button>
+  </form>
+</div>
+
+<section class="grid2">
+  <div class="card media-box">
+    <h3>رسانه‌ی تبلیغ</h3>
+    {% if media_url and ad.media_type == 'image' %}
+      <img src="{{ url_for('media', name=ad.media_name) }}" alt="تبلیغ">
+    {% elif media_url and ad.media_type == 'video' %}
+      <video src="{{ url_for('media', name=ad.media_name) }}" controls></video>
+    {% else %}
+      <p class="muted">این تبلیغ فقط متن دارد.</p>
+    {% endif %}
+    {% if ad.base_text %}<p class="base-text">{{ ad.base_text }}</p>{% endif %}
+  </div>
+
+  <div class="card">
+    <h3>وضعیت نشر</h3>
+    {% for p in PLATFORMS %}
+      <div class="row-between">
+        <span>{{ PLATFORM_LABELS[p] }}</span>
+        {% if accounts.get(p) %}<span class="badge ok">متصل</span>{% else %}<span class="badge warn">وصل نشده</span>{% endif %}
+      </div>
+    {% endfor %}
+    <p class="muted">برای نشر خودکار، حساب‌ها را در بخش «اتصال حساب‌ها» وصل کنید.</p>
+    <h4>تاریخچه‌ی نشر</h4>
+    {% if publications %}
+      <ul class="history">
+      {% for pub in publications %}
+        <li>
+          {{ PLATFORM_LABELS[pub.platform] }} ({{ LANG_LABELS[pub.language] }}) –
+          {% if pub.status == 'published' %}<span class="badge ok">نشر شد</span>{% else %}<span class="badge err">ناموفق</span> {{ pub.error }}{% endif %}
+          <small class="muted">{{ pub.published_at }}</small>
+        </li>
+      {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">هنوز نشری انجام نشده است.</p>
+    {% endif %}
+  </div>
+</section>
+
+{% for p in PLATFORMS %}
+<section class="card platform" id="{{ p }}">
+  <h2>{{ PLATFORM_LABELS[p] }}</h2>
+  <div class="tabs-note muted">هر زبان را باز کنید، متن را ویرایش یا نشر کنید.</div>
+
+  {% for lang in LANGS %}
+    {% set out = outputs.get((p, lang)) %}
+    {% if out %}
+    <details {% if lang == 'dr' %}open{% endif %}>
+      <summary>{{ LANG_LABELS[lang] }}</summary>
+
+      <form method="post" action="{{ url_for('output_update', output_id=out.id) }}" class="form">{{ csrf_input() }}
+        <label>عنوان (headline)
+          <input name="headline" value="{{ out.headline or '' }}">
+        </label>
+        <label>کپشن
+          <textarea name="caption" rows="6">{{ out.caption or '' }}</textarea>
+        </label>
+        <label>هشتگ‌ها (با فاصله جدا شوند)
+          <input name="hashtags" value="{{ out.hashtags | from_json | join(' ') }}">
+        </label>
+        <div class="grid2">
+          <label>متن استوری
+            <textarea name="story_text" rows="4">{{ out.story_text or '' }}</textarea>
+          </label>
+          <label>متن پست بلند
+            <textarea name="post_text" rows="4">{{ out.post_text or '' }}</textarea>
+          </label>
+        </div>
+        <label>ایده‌های ویدیو (هر ایده در یک خط)
+          <textarea name="video_ideas" rows="3">{{ out.video_ideas | from_json | join('\n') }}</textarea>
+        </label>
+        <div class="actions">
+          <button class="btn-outline" type="submit">ذخیره تغییرات</button>
+        </div>
+      </form>
+
+      <form method="post" action="{{ url_for('ad_publish', ad_id=ad.id) }}" class="publish-form">{{ csrf_input() }}
+        <input type="hidden" name="platform" value="{{ p }}">
+        <input type="hidden" name="language" value="{{ lang }}">
+        {% if accounts.get(p) %}
+          <button class="btn-gold" type="submit">نشر در {{ PLATFORM_LABELS[p] }}</button>
+        {% else %}
+          <a class="btn-outline" href="{{ url_for('connections') }}">اتصال {{ PLATFORM_LABELS[p] }}</a>
+        {% endif %}
+      </form>
+
+      {% if out.story_text %}
+        <h4>پیش‌نمایش استوری</h4>
+        <pre class="preview">{{ out.story_text }}</pre>
+      {% endif %}
+      <h4>ایده‌های ویدیو</h4>
+      <ul>{% for idea in out.video_ideas | from_json %}<li>{{ idea }}</li>{% endfor %}</ul>
+    </details>
+    {% endif %}
+  {% endfor %}
+</section>
+{% endfor %}
+{% endblock %}

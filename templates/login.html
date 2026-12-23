@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="login-wrap">
+  <div class="card login-card">
+    <div class="logo big-logo">BE</div>
+    <h1>ورود مدیر</h1>
+    <p class="muted">برای دسترسی به مدیریت تبلیغات وارد شوید.</p>
+    {% if configured %}
+    <form method="post" action="{{ url_for('login_submit') }}" class="form">
+      {{ csrf_input() }}
+      <label>نام کاربری
+        <input name="username" autocomplete="username" required autofocus>
+      </label>
+      <label>رمز عبور
+        <input type="password" name="password" autocomplete="current-password" required>
+      </label>
+      <button class="btn-gold wide" type="submit">ورود</button>
+    </form>
+    {% else %}
+    <p class="badge err">ADMIN_PASSWORD_HASH در تنظیمات سرور تعریف نشده است. ورود غیرفعال است.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

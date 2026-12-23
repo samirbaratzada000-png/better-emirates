@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>اتصال رسمی حساب‌ها</h1>
+<p class="muted">نشر خودکار فقط از طریق API رسمی هر شبکه انجام می‌شود. با کلیک روی دکمه‌ی اتصال، به صفحه‌ی ورود همان شبکه می‌روید و دسترسی را تأیید می‌کنید. رمز عبور شما در این برنامه ذخیره نمی‌شود.</p>
+
+<section class="grid3">
+  <div class="card">
+    <h3>Facebook + Instagram</h3>
+    <p class="muted">یک ورود برای صفحه‌ی Facebook و حساب Instagram Business که به همان صفحه وصل است.</p>
+    {% if accounts.get('facebook') %}
+      <p><span class="badge ok">متصل</span> {{ accounts['facebook'].name }}</p>
+      {% if accounts.get('instagram') %}<p><span class="badge ok">Instagram:</span> {{ accounts['instagram'].name }}</p>{% endif %}
+      <form method="post" action="{{ url_for('disconnect', platform='facebook') }}">{{ csrf_input() }}
+        <button class="btn-danger" type="submit">قطع اتصال</button>
+      </form>
+    {% elif meta_ready %}
+      <a class="btn-gold" href="{{ url_for('connect_meta') }}">اتصال Facebook / Instagram</a>
+    {% else %}
+      <p class="badge warn">META_APP_ID و META_APP_SECRET در .env تنظیم نشده است.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h3>TikTok</h3>
+    <p class="muted">برای نشر ویدیو و عکس به حساب TikTok.</p>
+    {% if accounts.get('tiktok') %}
+      <p><span class="badge ok">متصل</span> {{ accounts['tiktok'].name }}</p>
+      <form method="post" action="{{ url_for('disconnect', platform='tiktok') }}">{{ csrf_input() }}
+        <button class="btn-danger" type="submit">قطع اتصال</button>
+      </form>
+    {% elif tiktok_ready %}
+      <a class="btn-gold" href="{{ url_for('connect_tiktok') }}">اتصال TikTok</a>
+    {% else %}
+      <p class="badge warn">TIKTOK_CLIENT_KEY و TIKTOK_CLIENT_SECRET در .env تنظیم نشده است.</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="card">
+  <h3>نکات مهم</h3>
+  <ul>
+    <li>Instagram و TikTok برای دریافت رسانه به آدرس عمومی اینترنتی نیاز دارند. مقدار <code>PUBLIC_BASE_URL</code> را روی دامنه‌ی واقعی سرور تنظیم کنید.</li>
+    <li>TikTok تا زمانی که برنامه‌ی شما توسط TikTok تأیید نشده باشد، پست‌ها را فقط به‌صورت خصوصی (SELF_ONLY) نشر می‌کند.</li>
+    <li>Meta برای نشر در صفحات و حساب‌های دیگران، بررسی برنامه (App Review) و دسترسی‌های مشخص لازم دارد.</li>
+  </ul>
+</section>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <h1>خوش آمدید به BETTER EMIRATES</h1>
+  <p>تبلیغات خود را یک‌بار بسازید و برای Facebook، Instagram و TikTok به‌صورت آماده نشر کنید.</p>
+  <a class="btn-gold" href="{{ url_for('ad_new') }}">ساخت تبلیغ جدید</a>
+</section>
+
+<section class="stats">
+  <div class="stat"><span>{{ stats.ads }}</span>تبلیغ</div>
+  <div class="stat"><span>{{ stats.published }}</span>نشر موفق</div>
+  <div class="stat"><span>{{ stats.failed }}</span>نشر ناموفق</div>
+  <div class="stat"><span>{{ stats.accounts }}</span>حساب متصل</div>
+</section>
+
+<section class="grid3">
+  {% for p in PLATFORMS %}
+  <div class="card">
+    <h3>{{ PLATFORM_LABELS[p] }}</h3>
+    <p class="muted">مجموع بازدیدها (آخرین گزارش)</p>
+    <div class="big">{{ views.get(p, 0) }}</div>
+    {% if accounts.get(p) %}
+      <span class="badge ok">متصل: {{ accounts[p].name }}</span>
+    {% else %}
+      <span class="badge warn">متصل نیست</span>
+    {% endif %}
+  </div>
+  {% endfor %}
+</section>
+
+<section class="card">
+  <div class="row-between">
+    <h2>آخرین تبلیغات</h2>
+    <a href="{{ url_for('ads_list') }}">همه تبلیغات</a>
+  </div>
+  {% if recent %}
+  <table>
+    <thead><tr><th>عنوان</th><th>خدمت</th><th>تاریخ</th></tr></thead>
+    <tbody>
+    {% for ad in recent %}
+      <tr>
+        <td><a href="{{ url_for('ad_detail', ad_id=ad.id) }}">{{ ad.title }}</a></td>
+        <td>{{ SERVICE_LABELS[ad.service] }}</td>
+        <td>{{ ad.created_at }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">هنوز تبلیغی ساخته نشده است.</p>
+  {% endif %}
+</section>
+{% endblock %}

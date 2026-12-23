@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row-between">
+  <h1>مدیریت تبلیغات</h1>
+  <a class="btn-gold" href="{{ url_for('ad_new') }}">+ تبلیغ جدید</a>
+</div>
+
+<section class="card">
+  {% if ads %}
+  <table>
+    <thead><tr><th>عنوان</th><th>خدمت</th><th>مقصد</th><th>رسانه</th><th>نشر موفق</th><th>عملیات</th></tr></thead>
+    <tbody>
+    {% for ad in ads %}
+      <tr>
+        <td><a href="{{ url_for('ad_detail', ad_id=ad.id) }}">{{ ad.title }}</a></td>
+        <td>{{ SERVICE_LABELS[ad.service] }}</td>
+        <td>{{ ad.destination or '—' }}</td>
+        <td>{{ {'image': 'عکس', 'video': 'ویدیو'}.get(ad.media_type, 'فقط متن') }}</td>
+        <td>{{ ad.published_count }}</td>
+        <td class="actions">
+          <a href="{{ url_for('ad_detail', ad_id=ad.id) }}">مدیریت</a>
+          <form method="post" action="{{ url_for('ad_delete', ad_id=ad.id) }}" data-confirm="این تبلیغ حذف شود؟">{{ csrf_input() }}
+            <button class="btn-danger" type="submit">حذف</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">هنوز تبلیغی ندارید. روی «+ تبلیغ جدید» کلیک کنید.</p>
+  {% endif %}
+</section>
+{% endblock %}

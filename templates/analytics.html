@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row-between">
+  <h1>گزارش بازدیدها</h1>
+  <form method="post" action="{{ url_for('analytics_refresh') }}">{{ csrf_input() }}
+    <button class="btn-gold" type="submit">به‌روزرسانی از شبکه‌ها</button>
+  </form>
+</div>
+
+<section class="grid3">
+  {% for p in PLATFORMS %}
+  <div class="card">
+    <h3>{{ PLATFORM_LABELS[p] }}</h3>
+    <div class="big">{{ totals.get(p, 0) }}</div>
+    <p class="muted">بازدید ثبت‌شده</p>
+  </div>
+  {% endfor %}
+</section>
+
+<section class="card">
+  {% if rows %}
+  <table>
+    <thead><tr><th>تبلیغ</th><th>شبکه</th><th>زبان</th><th>وضعیت</th><th>بازدید</th><th>آخرین بررسی</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td><a href="{{ url_for('ad_detail', ad_id=r.ad_id) }}">{{ r.title }}</a></td>
+        <td>{{ PLATFORM_LABELS[r.platform] }}</td>
+        <td>{{ LANG_LABELS[r.language] }}</td>
+        <td>{% if r.status == 'published' %}<span class="badge ok">نشر شد</span>{% else %}<span class="badge err">ناموفق</span>{% endif %}</td>
+        <td>{{ r.views if r.views is not none else '—' }}</td>
+        <td>{{ r.checked_at or '—' }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="muted">بازدیدها با زدن دکمه‌ی به‌روزرسانی از API هر شبکه خوانده می‌شوند. دسترسی به آمار برای هر شبکه نیاز به مجوز مربوطه دارد.</p>
+  {% else %}
+  <p class="muted">هنوز نشری ثبت نشده است.</p>
+  {% endif %}
+</section>
+{% endblock %}

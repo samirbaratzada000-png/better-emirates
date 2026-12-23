@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>تبلیغ جدید</h1>
+<form class="card form" method="post" action="{{ url_for('ad_create') }}" enctype="multipart/form-data">{{ csrf_input() }}
+  <div class="grid2">
+    <label>عنوان تبلیغ
+      <input name="title" placeholder="مثلاً: تخفیف تکت دبی – زمستان">
+    </label>
+    <label>خدمت
+      <select name="service">
+        {% for key, label in SERVICE_LABELS.items() %}<option value="{{ key }}">{{ label }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>مقصد
+      <input name="destination" placeholder="مثلاً: دبی، استانبول، کابل">
+    </label>
+    <label>قیمت
+      <input name="price" placeholder="مثلاً: ۱۲۰ دالر">
+    </label>
+    <label>شماره تماس / واتساپ
+      <input name="phone" placeholder="+93 ...">
+    </label>
+    <label>عکس یا ویدیو
+      <input type="file" name="media" accept="image/*,video/*">
+    </label>
+  </div>
+  <label>متن یا توضیح تبلیغ (دری، فارسی یا انگلیسی)
+    <textarea name="base_text" rows="5" placeholder="خلاصه‌ی تبلیغ خود را بنویسید. اگر خالی بماند، متن استاندارد شرکت استفاده می‌شود."></textarea>
+  </label>
+  <p class="muted">متن‌های آماده برای Facebook، Instagram و TikTok در هر سه زبان ساخته می‌شوند و بعد از ذخیره می‌توانید ویرایش کنید.</p>
+  <button class="btn-gold" type="submit">ساخت تبلیغ و متن‌ها</button>
+</form>
+{% endblock %}

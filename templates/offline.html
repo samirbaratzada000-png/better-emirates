@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card login-card">
+  <h1>اتصال اینترنت قطع است</h1>
+  <p class="muted">برنامه‌ی BETTER EMIRATES نیاز به اینترنت دارد. وقتی اتصال برقرار شد، صفحه را دوباره باز کنید.</p>
+  <a class="btn-gold" href="{{ url_for('dashboard') }}">تلاش دوباره</a>
+</section>
+{% endblock %}
